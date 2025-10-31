@@ -1,0 +1,56 @@
+// prisma/schema.prisma
+// Database schema for MGNREGA District Performance Web App
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model State {
+  id         Int        @id @default(autoincrement())
+  stateCode  String     @unique @db.VarChar(10)
+  stateName  String     @db.VarChar(100)
+  districts  District[]
+  createdAt  DateTime   @default(now())
+}
+
+model District {
+  id            Int                  @id @default(autoincrement())
+  districtCode  String               @unique @db.VarChar(20)
+  districtName  String               @db.VarChar(100)
+  stateId       Int
+  state         State                @relation(fields: [stateId], references: [id])
+  latitude      Decimal              @db.Decimal(10, 8)
+  longitude     Decimal              @db.Decimal(11, 8)
+  performance   DistrictPerformance[]
+  createdAt     DateTime             @default(now())
+}
+
+model DistrictPerformance {
+  id                    Int      @id @default(autoincrement())
+  districtId            Int
+  district              District @relation(fields: [districtId], references: [id])
+  snapshotDate          DateTime @db.Date
+  jobCardsIssued        Int?
+  totalWorkers          Int?
+  activeWorkers         Int?
+  scWorkers             Int?
+  stWorkers             Int?
+  womenWorkers          Int?
+  personDaysGenerated   Int?
+  avgDaysEmployment     Decimal? @db.Decimal(5, 2)
+  avgWageRate           Decimal? @db.Decimal(10, 2)
+  households100days     Int?
+  totalExpenditureLakhs Decimal? @db.Decimal(15, 2)
+  wagesPaidLakhs        Decimal? @db.Decimal(15, 2)
+  worksCompleted        Int?
+  worksOngoing          Int?
+  createdAt             DateTime @default(now())
+
+  @@unique([districtId, snapshotDate])
+  @@index([districtId, snapshotDate])
+}
